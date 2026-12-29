@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>English Foundation</title>
+<script src="https://telegram.org/js/telegram-web-app.js" onerror="window.__noTG=1"></script>
+<style>
+:root{--bg:#0d0d0f;--card:#19191c;--card2:#222226;--line:#2c2c31;--tx:#fff;--mut:#9a9aa3;--ac:#FFC900;--ok:#35c27a;--bad:#ff5d5d;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,system-ui,"Segoe UI",Roboto,"Noto Sans Myanmar","Myanmar Text",Padauk,sans-serif;font-size:16px;line-height:1.5;overscroll-behavior:none}
+body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+.my{line-height:1.95}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+#app{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+.h1{font-size:22px;font-weight:800;margin:0}
+.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.row{display:flex;align-items:center;gap:12px}
+.sp{flex:1}
+.btn{display:block;width:100%;background:var(--ac);color:#000;font-weight:800;border-radius:14px;padding:15px 18px;font-size:16px;text-align:center;transition:transform .08s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.btn[disabled]{opacity:.35}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.pill.on{background:var(--ac);color:#000;border-color:var(--ac)}
+/* home */
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 16px}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--ac);color:#000;font-weight:900;display:grid;place-items:center;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--mut)}
+.today{background:linear-gradient(160deg,#2a2400,#19191c 60%);border:1px solid #4a3f00;border-radius:22px;padding:18px}
+.today .k{color:var(--ac);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.today h2{margin:6px 0 4px;font-size:22px}
+.bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .4s}
+.month{margin:26px 0 8px;font-size:13px;font-weight:800;color:var(--ac);letter-spacing:.08em;text-transform:uppercase}
+.week{margin-top:12px}
+.week .wt{font-weight:700}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px}
+.day{aspect-ratio:1;border-radius:50%;background:var(--card2);border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--mut);position:relative}
+.day.done{background:var(--ac);border-color:var(--ac);color:#000}
+.day.cur{border-color:var(--ac);color:var(--ac);box-shadow:0 0 0 4px rgba(255,201,0,.15)}
+.day.open{color:var(--tx)}
+.day.rev::after{content:"";position:absolute;right:-1px;top:-1px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--bg)}
+/* lesson */
+.lt{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;margin:-6px 0 6px}
+.x{width:36px;height:36px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:18px}
+.steps{display:flex;gap:5px;flex:1}
+.steps i{flex:1;height:6px;border-radius:9px;background:var(--card2)}
+.steps i.on{background:var(--ac)}
+.kick{color:var(--ac);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-top:8px}
+.title{font-size:24px;font-weight:800;margin:4px 0 6px}
+.goal{background:var(--card);border-left:3px solid var(--ac);border-radius:12px;padding:12px 14px;margin:12px 0}
+.player{position:sticky;top:60px;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;gap:8px;align-items:center;margin:12px 0}
+.play{width:46px;height:46px;border-radius:50%;background:var(--ac);color:#000;font-size:18px;font-weight:900;display:grid;place-items:center;flex:none}
+.bub{max-width:86%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0;display:block;text-align:left;width:fit-content}
+.bub.b{margin-left:auto;background:#22201a;border-color:#3a3420}
+.bub .who{font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.06em}
+.bub .en{font-size:18px;font-weight:600;margin-top:2px}
+.bub .mm{color:var(--mut);font-size:14px;margin-top:4px}
+.bub.playing{border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,201,0,.18)}
+.hide-mm .mm{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fc{height:104px;perspective:800px}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:grid;place-items:center;padding:10px;text-align:center;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:18px}
+.fc .f.bk{transform:rotateY(180deg);background:var(--ac);color:#000;font-size:16px}
+.pat{font-size:20px;font-weight:800;color:var(--ac)}
+.ex{background:var(--card2);border-radius:12px;padding:10px 14px;margin-top:8px;font-size:17px;font-weight:600}
+.wrong{color:var(--bad);text-decoration:line-through}
+.right{color:var(--ok);font-weight:700}
+.pr{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;width:100%;text-align:left;font-size:17px;font-weight:600}
+.pr .a{margin-left:auto;background:var(--card2);border-radius:10px;padding:4px 12px;color:var(--mut);font-size:14px;white-space:nowrap}
+.pr.show .a{background:var(--ok);color:#000;font-weight:800;font-size:16px}
+.task{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;width:100%;text-align:left}
+.task .ic{width:38px;height:38px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:18px;flex:none}
+.task.ck .ic{background:var(--ok);color:#000}
+.task b{display:block;font-size:12px;letter-spacing:.08em;color:var(--ac)}
+.q{font-size:21px;font-weight:800;margin:18px 0 14px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:15px;margin:10px 0;font-size:17px;font-weight:600}
+.opt.ok{border-color:var(--ok);background:rgba(53,194,122,.14)}
+.opt.no{border-color:var(--bad);background:rgba(255,93,93,.12);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{min-height:26px;font-weight:700;margin-top:6px}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.foot .in{max-width:528px;margin:0 auto;display:flex;gap:10px}
+.foot .back{width:54px;flex:none}
+.fin{text-align:center;padding-top:40px}
+.big{font-size:64px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;align-items:end;z-index:20}
+.sheet .card{border-radius:22px 22px 0 0;max-width:560px;margin:0 auto;width:100%;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.lock{text-align:center;padding:60px 10px}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.rc small{color:var(--mut);font-weight:700}
+.para{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;font-size:17px;display:block;width:100%;text-align:left}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+const tg = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) ? Telegram.WebApp : null;
+const PREVIEW = false;
+let D, SEG = {}, AMAP = {};
+const L = {};
+const TOTAL = 90;
+const $ = (s, r) => (r || document).querySelector(s);
+const app = $("#app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const haptic = t => { try { tg && tg.HapticFeedback && (t === "ok" ? tg.HapticFeedback.notificationOccurred("success") : t === "no" ? tg.HapticFeedback.notificationOccurred("error") : tg.HapticFeedback.impactOccurred("light")); } catch (e) {} };
+
+/* ---------- storage: Telegram CloudStorage, else browser, else memory ---------- */
+const KEY = "ef_state_v1";
+let S = { done: [], last: "", streak: 0, best: 0, showMM: true, all: false };
+const mem = {};
+const store = {
+  get() { return new Promise(res => {
+    const local = () => { try { res(localStorage.getItem(KEY)); } catch (e) { res(mem[KEY] || null); } };
+    try { if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9")) return tg.CloudStorage.getItem(KEY, (err, v) => err ? local() : res(v || null)); } catch (e) {}
+    local(); }); },
+  set(v) { mem[KEY] = v;
+    try { if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9")) tg.CloudStorage.setItem(KEY, v, () => {}); } catch (e) {}
+    try { localStorage.setItem(KEY, v); } catch (e) {} }
+};
+const save = () => store.set(JSON.stringify(S));
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const isDone = d => S.done.includes(d);
+const nextDay = () => { for (let d = 1; d <= TOTAL; d++) if (!isDone(d)) return d; return TOTAL + 1; };
+const canOpen = d => (PREVIEW && S.all) || d <= nextDay();
+function complete(day) {
+  if (!isDone(day)) S.done.push(day);
+  const t = ymd(new Date());
+  if (S.last !== t) {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    S.streak = S.last === ymd(y) ? S.streak + 1 : 1;
+    S.last = t; S.best = Math.max(S.best || 0, S.streak);
+  }
+  save();
+}
+function liveStreak() {
+  if (!S.last) return 0;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  return (S.last === ymd(new Date()) || S.last === ymd(y)) ? S.streak : 0;
+}
+
+/* ---------- audio ---------- */
+const au = new Audio(); au.preload = "none";
+let auDay = 0, stopAt = 0, queue = [], onLine = null, rate = 1;
+function loadAudio(day) { if (auDay !== day) { au.src = AMAP[day] || ""; auDay = day; } }
+function playSeg(day, i) {
+  const seg = (SEG[day] || [])[i]; if (!seg) return;
+  loadAudio(day); stopAt = seg[1]; au.playbackRate = rate;
+  const go = () => { try { au.currentTime = Math.max(0, seg[0] - 0.05); } catch (e) {} au.play().catch(() => {}); };
+  if (au.readyState >= 1) go(); else { au.addEventListener("loadedmetadata", go, { once: true }); au.load(); }
+  onLine && onLine(i);
+}
+function playAll(day, n) { queue = []; for (let i = 1; i < n; i++) queue.push(i); playSeg(day, 0); }
+function stopAudio() { queue = []; stopAt = 0; try { au.pause(); } catch (e) {} onLine && onLine(-1); }
+au.addEventListener("timeupdate", () => {
+  if (stopAt && au.currentTime >= stopAt) {
+    if (queue.length) { const i = queue.shift(); setTimeout(() => playSeg(auDay, i), 350); au.pause(); }
+    else { au.pause(); stopAt = 0; onLine && onLine(-1); }
+  }
+});
+au.addEventListener("ended", () => { queue = []; stopAt = 0; onLine && onLine(-1); });
+
+/* ---------- home ---------- */
+function home() {
+  stopAudio(); view = { name: "home" };
+  if (tg) try { tg.BackButton.hide(); } catch (e) {}
+  const nd = nextDay(), n = S.done.length, fin = nd > TOTAL, t = fin ? null : L[nd];
+  let h = `<div class="top"><div class="logo">EF</div><div><div class="h1">English Foundation</div><div class="mut my" style="font-size:13px">၉၀ ရက် နေ့စဉ်သုံး အင်္ဂလိပ်စာ</div></div><div class="sp"></div><button class="x" id="set">⚙</button></div>`;
+  h += fin
+    ? `<div class="today"><div class="k">Complete</div><h2 class="my">၉၀ ရက်လုံး ပြီးသွားပါပြီ</h2><div class="mut my">အောက်က ရက်တွေကို နှိပ်ပြီး ပြန်လေ့လာနိုင်ပါတယ်</div></div>`
+    : `<div class="today"><div class="k">${n ? "ဆက်လေ့လာမယ်" : "စတင်မယ်"} · Day ${nd}</div><h2>${esc(t.title)}</h2><div class="mut my" style="margin-bottom:14px">${esc(t.goal)}</div><button class="btn" id="go">Day ${nd} ${n ? "ဆက်မယ်" : "စမယ်"}</button></div>`;
+  h += `<div class="stats"><div class="stat"><b>🔥 ${liveStreak()}</b><span class="my">ဆက်တိုက်ရက်</span></div><div class="stat"><b>${n}<span style="font-size:14px"> / 90</span></b><span class="my">ပြီးပြီ</span></div><div class="stat"><b>${Math.round(n / TOTAL * 100)}%</b><span class="my">တိုးတက်မှု</span></div></div><div class="bar"><i style="width:${n / TOTAL * 100}%"></i></div>`;
+  for (const m of [1, 2, 3]) {
+    const mo = D.months[m];
+    h += `<div class="month">Month ${m} · ${esc(mo.en)}</div>`;
+    for (const w of mo.weeks) {
+      const wk = D.weeks[w];
+      h += `<div class="card week"><div class="row"><div><div class="wt">Week ${w} · ${esc(wk.en)}</div><div class="mut my" style="font-size:13px">${esc(wk.my)}</div></div></div><div class="days">`;
+      for (let d = (w - 1) * 7 + 1; d <= w * 7; d++) h += dayNode(d, nd);
+      h += `</div></div>`;
+    }
+  }
+  h += `<div class="month">Final week</div><div class="card week"><div class="wt">Review and tests</div><div class="mut my" style="font-size:13px">ပြန်လှန်ခြင်းနဲ့ စာမေးပွဲ</div><div class="days">`;
+  for (let d = 85; d <= 90; d++) h += dayNode(d, nd);
+  h += `</div></div>`;
+  app.innerHTML = h; window.scrollTo(0, 0);
+  const go = $("#go"); if (go) go.onclick = () => openDay(nd);
+  $("#set").onclick = settings;
+  app.querySelectorAll(".day").forEach(b => b.onclick = () => { const d = +b.dataset.d; if (canOpen(d)) openDay(d); else { haptic("no"); toast("ရှေ့က ရက်တွေ အရင်ပြီးအောင် လုပ်ပါ"); } });
+}
+function dayNode(d, nd) {
+  const l = L[d], c = isDone(d) ? "done" : d === nd ? "cur" : canOpen(d) ? "open" : "";
+  return `<button class="day ${c} ${l.kind !== "lesson" ? "rev" : ""}" data-d="${d}">${isDone(d) ? "✓" : d}</button>`;
+}
+let toastT;
+function toast(msg) {
+  let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "my"; t.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:12px;font-weight:700;z-index:30;font-size:14px;max-width:90%"; document.body.appendChild(t); }
+  t.textContent = msg; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = "none", 1800);
+}
+function settings() {
+  const s = document.createElement("div"); s.className = "sheet";
+  s.innerHTML = `<div class="card"><div class="h1" style="margin-bottom:12px">Settings</div>
+  <button class="task" id="mm"><div class="ic">မ</div><div><b>BURMESE</b><span class="my">Dialogue အောက်က မြန်မာဘာသာပြန်ကို ${S.showMM ? "ပြထားတယ်" : "ဖျောက်ထားတယ်"}</span></div></button>
+  ${PREVIEW ? `<button class="task" id="all"><div class="ic">🔓</div><div><b>PREVIEW</b><span class="my">ရက်အားလုံး ဖွင့်ကြည့်ခွင့် ${S.all ? "ဖွင့်ထားတယ်" : "ပိတ်ထားတယ်"}</span></div></button>` : ""}
+  <button class="task" id="rs"><div class="ic">↺</div><div><b>RESET</b><span class="my">တိုးတက်မှုအားလုံး ဖျက်ပြီး အစကပြန်စမယ်</span></div></button>
+  <button class="btn ghost" id="cl">ပိတ်မယ်</button></div>`;
+  document.body.appendChild(s);
+  const close = () => { s.remove(); home(); };
+  s.onclick = e => { if (e.target === s) close(); };
+  $("#cl", s).onclick = close;
+  $("#mm", s).onclick = () => { S.showMM = !S.showMM; save(); close(); };
+  if (PREVIEW) $("#all", s).onclick = () => { S.all = !S.all; save(); close(); };
+  let armed = false;
+  $("#rs", s).onclick = e => { if (!armed) { armed = true; e.currentTarget.querySelector("span").textContent = "သေချာရင် နောက်တစ်ခါ နှိပ်ပါ"; return; } S.done = []; S.last = ""; S.streak = 0; save(); close(); };
+}
+
+/* ---------- lesson flow ---------- */
+let view = { name: "home" };
+function openDay(day) {
+  const l = L[day];
+  const steps = l.kind === "lesson" ? ["listen", "words", "grammar", "practice", "use", "quiz"]
+    : l.kind === "test" ? ["test", "quiz"] : ["recap", "quiz"];
+  view = { name: "lesson", day, l, steps, i: 0, qi: 0, quiz: null, checks: {} };
+  if (tg) try { tg.BackButton.show(); } catch (e) {}
+  render();
+}
+function shuffled(q) {
+  const idx = q[1].map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return { q: q[0], opts: idx.map(i => q[1][i]), ans: idx.indexOf(q[2]) };
+}
+function render() {
+  const v = view, l = v.l, step = v.steps[v.i];
+  stopAudio(); onLine = null;
+  let h = `<div class="lt row"><button class="x" id="x">✕</button><div class="steps">${v.steps.map((_, k) => `<i class="${k <= v.i ? "on" : ""}"></i>`).join("")}</div><span class="pill">Day ${v.day}</span></div>`;
+  let foot = "next", nextLabel = "ဆက်မယ်";
+  if (step === "listen") {
+    h += `<div class="kick">1 · Listen</div><div class="title">${esc(l.title)}</div><div class="goal my">🎯 ${esc(l.goal)}</div>
+    <div class="player"><button class="play" id="pa">▶</button><div style="flex:1"><div style="font-weight:700">Dialogue</div><div class="mut my" style="font-size:12px">၃ ခါ နားထောင်ပြီး လိုက်ဆိုပါ။ စာကြောင်းကို နှိပ်ရင် အဲဒီတစ်ကြောင်းပဲ ဖွင့်မယ်</div></div><button class="pill" id="sp">${rate === 1 ? "1x" : "0.75x"}</button><button class="pill ${S.showMM ? "on" : ""}" id="tm">မ</button></div>
+    <div id="dlg" class="${S.showMM ? "" : "hide-mm"}">${l.D.map((d, i) => `<button class="bub ${i % 2 ? "b" : "a"}" data-i="${i}"><div class="who">${i % 2 ? "B" : "A"} 🔊</div><div class="en">${esc(d[0])}</div><div class="mm my">${esc(d[1])}</div></button>`).join("")}</div>`;
+  } else if (step === "words") {
+    h += `<div class="kick">2 · Words</div><div class="title">${l.V.length} words</div><div class="mut my">ကတ်ကို နှိပ်ပြီး အဓိပ္ပာယ်ကြည့်ပါ။ အရင် ခန့်မှန်းကြည့်ပြီးမှ လှန်ပါ</div>
+    <div class="grid2" style="margin-top:14px">${l.V.map(w => `<button class="fc"><div class="in"><div class="f">${esc(w[0])}</div><div class="f bk my">${esc(w[1])}</div></div></button>`).join("")}</div>`;
+  } else if (step === "grammar") {
+    h += `<div class="kick">3 · Grammar</div><div class="title">Pattern</div><div class="card"><div class="pat my">${esc(l.G[0])}</div><div class="my" style="margin-top:8px">${esc(l.G[1])}</div>${l.G[2].map(e => `<div class="ex">${esc(e)}</div>`).join("")}</div>
+    <div class="kick" style="margin-top:20px">မှားတတ်တဲ့နေရာ</div><div class="card" style="margin-top:8px"><div class="wrong" style="font-size:17px">✕ ${esc(l.X[0])}</div><div class="right" style="font-size:18px;margin-top:6px">✓ ${esc(l.X[1])}</div><div class="mut my" style="margin-top:8px">${esc(l.X[2])}</div></div>`;
+  } else if (step === "practice") {
+    h += `<div class="kick">4 · Practice</div><div class="title">Fill the gap</div><div class="mut my">အဖြေကို စိတ်ထဲ အရင်ဖြေပါ။ ပြီးမှ နှိပ်ပြီး စစ်ပါ</div>
+    ${l.P.map(p => `<button class="pr"><span>${esc(p[0])}</span><span class="a" data-a="${esc(p[1])}">နှိပ်ပါ</span></button>`).join("")}`;
+  } else if (step === "use") {
+    const T = [["✍️", "WRITE", l.W], ["🎙", "SPEAK", l.S], ["🌍", "USE TODAY", l.U]];
+    h += `<div class="kick">5 · Use it</div><div class="title">Your turn</div><div class="mut my">လုပ်ပြီးတာကို နှိပ်ပြီး အမှတ်ခြစ်ပါ</div>
+    ${T.map((t, k) => `<button class="task ${v.checks[k] ? "ck" : ""}" data-k="${k}"><div class="ic">${v.checks[k] ? "✓" : t[0]}</div><div><b>${t[1]}</b><span class="my">${esc(t[2])}</span></div></button>`).join("")}`;
+    nextLabel = "Quiz ဖြေမယ်";
+  } else if (step === "recap") {
+    h += `<div class="kick">Review</div><div class="title">${esc(l.title)}</div><div class="goal my">🎯 ${esc(l.goal)}</div>`;
+    if (l.recap) h += l.recap.map(r => `<div class="rc"><small>Day ${r[0]} · ${esc(r[1])}</small><div class="my" style="color:var(--ac);font-weight:700">${esc(r[2])}</div><div style="font-weight:600">${esc(r[3])}</div></div>`).join("");
+    if (l.mission) h += `<div class="kick" style="margin-top:18px">Mission</div><div class="task"><div class="ic">🎙</div><div class="my">${esc(l.mission)}</div></div>`;
+    if (l.steps) h += l.steps.map((s, k) => `<div class="task"><div class="ic">${k + 1}</div><div class="my">${esc(s)}</div></div>`).join("");
+    nextLabel = `Quiz ဖြေမယ် (${l.Q.length})`;
+  } else if (step === "test") {
+    h += `<div class="kick">Test</div><div class="title">${esc(l.title)}</div><div class="goal my">🎯 ${esc(l.goal)}</div>`;
+    if (l.passage) h += `<div class="player"><button class="play" id="pa">▶</button><div style="flex:1"><div style="font-weight:700">Passage</div><div class="mut my" style="font-size:12px">အရင်ဖတ်ပါ၊ ပြီးမှ ၂ ခါ နားထောင်ပါ</div></div><button class="pill" id="sp">${rate === 1 ? "1x" : "0.75x"}</button></div><div id="dlg">${l.passage.map((p, i) => `<button class="para bub0" data-i="${i}">${esc(p)}</button>`).join("")}</div>`;
+    h += (l.steps || []).map((s, k) => `<div class="task"><div class="ic">${k + 1}</div><div class="my">${esc(s)}</div></div>`).join("");
+    nextLabel = `မေးခွန်း ဖြေမယ် (${l.Q.length})`;
+  } else if (step === "quiz") {
+    if (!v.quiz) v.quiz = shuffled(l.Q[v.qi]);
+    const q = v.quiz;
+    h += `<div class="kick">Quiz · ${v.qi + 1} / ${l.Q.length}</div><div class="bar" style="margin-top:8px"><i style="width:${v.qi / l.Q.length * 100}%"></i></div><div class="q my">${esc(q.q)}</div>${q.opts.map((o, k) => `<button class="opt my" data-k="${k}">${esc(o)}</button>`).join("")}<div class="fb my" id="fb"></div>`;
+    if (l.passage) h += `<details style="margin-top:10px"><summary class="mut my">စာပိုဒ်ကို ပြန်ကြည့်မယ်</summary>${l.passage.map(p => `<div class="para">${esc(p)}</div>`).join("")}</details>`;
+    foot = "none";
+  }
+  if (foot === "next") h += `<div class="foot"><div class="in">${v.i > 0 ? `<button class="btn ghost back" id="bk">←</button>` : ""}<button class="btn my" id="nx">${nextLabel}</button></div></div>`;
+  app.innerHTML = h; window.scrollTo(0, 0);
+  $("#x").onclick = home;
+  const nx = $("#nx"); if (nx) nx.onclick = () => { haptic(); v.i++; render(); };
+  const bk = $("#bk"); if (bk) bk.onclick = () => { v.i--; render(); };
+  if (step === "listen" || (step === "test" && l.passage)) {
+    const n = step === "listen" ? l.D.length : l.passage.length, bubs = [...app.querySelectorAll("#dlg button")], pa = $("#pa");
+    onLine = i => { bubs.forEach((b, k) => b.classList.toggle("playing", k === i)); pa.textContent = i >= 0 ? "■" : "▶"; if (i >= 0 && queue.length + 1 < n && bubs[i]) bubs[i].scrollIntoView({ block: "center", behavior: "smooth" }); };
+    pa.onclick = () => { if (pa.textContent === "■") stopAudio(); else playAll(v.day, n); };
+    bubs.forEach(b => b.onclick = () => { queue = []; playSeg(v.day, +b.dataset.i); });
+    $("#sp").onclick = e => { rate = rate === 1 ? 0.75 : 1; au.playbackRate = rate; e.currentTarget.textContent = rate === 1 ? "1x" : "0.75x"; };
+    const tm = $("#tm"); if (tm) tm.onclick = () => { S.showMM = !S.showMM; save(); $("#dlg").classList.toggle("hide-mm", !S.showMM); tm.classList.toggle("on", S.showMM); };
+  }
+  if (step === "words") app.querySelectorAll(".fc").forEach(c => c.onclick = () => { c.classList.toggle("flip"); haptic(); });
+  if (step === "practice") app.querySelectorAll(".pr").forEach(p => p.onclick = () => { const a = p.querySelector(".a"); a.textContent = a.dataset.a; p.classList.add("show"); haptic(); });
+  if (step === "use") app.querySelectorAll(".task").forEach(t => t.onclick = () => { v.checks[t.dataset.k] = !v.checks[t.dataset.k]; const y = window.scrollY; render(); window.scrollTo(0, y); });
+  if (step === "quiz") {
+    let locked = false;
+    app.querySelectorAll(".opt").forEach(o => o.onclick = () => {
+      if (locked) return;
+      const k = +o.dataset.k, fb = $("#fb");
+      if (k === v.quiz.ans) {
+        locked = true; o.classList.add("ok"); haptic("ok"); fb.style.color = "var(--ok)"; fb.textContent = "မှန်ပါတယ်";
+        setTimeout(() => { v.qi++; v.quiz = null; if (v.qi >= l.Q.length) finish(); else render(); }, 650);
+      } else { o.classList.remove("no"); void o.offsetWidth; o.classList.add("no"); haptic("no"); fb.style.color = "var(--bad)"; fb.textContent = "မမှန်သေးပါ။ ပြန်စဉ်းစားကြည့်ပါ"; }
+    });
+  }
+}
+function finish() {
+  const v = view, first = !isDone(v.day); complete(v.day);
+  const nd = v.day + 1, more = nd <= TOTAL;
+  app.innerHTML = `<div class="fin"><div class="big">${v.day === TOTAL ? "🏆" : "🎉"}</div><div class="title">Day ${v.day} ${first ? "ပြီးပါပြီ" : "ပြန်လေ့လာပြီးပါပြီ"}</div>
+  <div class="stats"><div class="stat"><b>🔥 ${liveStreak()}</b><span class="my">ဆက်တိုက်ရက်</span></div><div class="stat"><b>${S.done.length}</b><span class="my">ပြီးတဲ့ရက်</span></div><div class="stat"><b>${Math.round(S.done.length / TOTAL * 100)}%</b><span class="my">တိုးတက်မှု</span></div></div>
+  ${v.l.U ? `<div class="goal my" style="text-align:left">🌍 ဒီနေ့ သုံးကြည့်ဖို့: ${esc(v.l.U)}</div>` : ""}
+  <div class="my mut" style="margin:14px 0">${more ? "မနက်ဖြန် ဆက်လေ့လာရင် streak မပြတ်ပါဘူး" : "၉၀ ရက်လုံး ပြီးသွားပါပြီ။ ဂုဏ်ယူပါတယ်"}</div></div>
+  <div class="foot"><div class="in">${more ? `<button class="btn ghost my" id="n2">Day ${nd} ဆက်မယ်</button>` : ""}<button class="btn my" id="hm">ပင်မစာမျက်နှာ</button></div></div>`;
+  window.scrollTo(0, 0);
+  $("#hm").onclick = home; const n2 = $("#n2"); if (n2) n2.onclick = () => openDay(nd);
+}
+
+/* ---------- boot ---------- */
+(async function () {
+  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor("#0d0d0f"); tg.setBackgroundColor && tg.setBackgroundColor("#0d0d0f"); tg.BackButton.onClick(() => { if (view.name === "lesson" && view.i > 0 && view.steps[view.i] !== "quiz") { view.i--; render(); } else home(); }); } catch (e) {} }
+  try {
+    const k = new URLSearchParams(location.search).get("k") || "";
+    const raw = Uint8Array.from(atob(k.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+    const ck = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+    const buf = new Uint8Array(await (await fetch("data.enc")).arrayBuffer());
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, ck, buf.slice(12));
+    const P = JSON.parse(new TextDecoder().decode(pt));
+    D = P.data; SEG = P.seg; AMAP = P.audio; D.lessons.forEach(l => L[l.day] = l);
+  } catch (e) {
+    app.innerHTML = `<div class="lock"><div class="big">🔒</div><div class="title">English Foundation</div><div class="my mut" style="margin:10px 0 22px">ဒီ app က ဝယ်ယူပြီးသူတွေအတွက်ပါ။ Telegram bot ထဲက App ခလုတ်ကနေ ဖွင့်ပါ</div><a class="btn" style="text-decoration:none" href="https://t.me/bilatpyanagent">Telegram bot ဖွင့်မယ်</a></div>`;
+    return;
+  }
+  try { const raw = await store.get(); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+  if (!Array.isArray(S.done)) S.done = [];
+  home();
+})();
+</script>
+</body>
+</html>
