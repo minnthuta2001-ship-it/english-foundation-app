@@ -180,24 +180,27 @@ const dueWords = () => Object.keys(SRS).filter(k => SRS[k][1] <= today());
 
 /* ---------- audio ---------- */
 const au = new Audio(); au.preload = "none";
-let auDay = 0, stopAt = 0, queue = [], onLine = null, rate = 1;
+let auDay = 0, stopAt = 0, queue = [], onLine = null, rate = 1, nextT = 0;
 function loadAudio(day) { if (auDay !== day) { au.src = AMAP[day] || ""; auDay = day; } }
 function playSeg(day, i) {
   const seg = (SEG[day] || [])[i]; if (!seg) return;
-  loadAudio(day); stopAt = seg[1]; au.playbackRate = rate;
+  clearTimeout(nextT); loadAudio(day); stopAt = seg[1]; au.playbackRate = rate;
   const go = () => { try { au.currentTime = Math.max(0, seg[0] - 0.05); } catch (e) {} au.play().catch(() => {}); };
   if (au.readyState >= 1) go(); else { au.addEventListener("loadedmetadata", go, { once: true }); au.load(); }
   onLine && onLine(i);
 }
 function playAll(day, n) { queue = []; for (let i = 1; i < n; i++) queue.push(i); playSeg(day, 0); }
-function stopAudio() { queue = []; stopAt = 0; try { au.pause(); } catch (e) {} onLine && onLine(-1); }
+function stopAudio() { clearTimeout(nextT); queue = []; stopAt = 0; try { au.pause(); } catch (e) {} onLine && onLine(-1); }
 au.addEventListener("timeupdate", () => {
+  // The line has ended. stopAt is cleared first: this event fires several times in a row,
+  // and handling it twice would skip a line when the whole dialogue is playing.
   if (stopAt && au.currentTime >= stopAt) {
-    if (queue.length) { const i = queue.shift(); setTimeout(() => playSeg(auDay, i), 350); au.pause(); }
-    else { au.pause(); stopAt = 0; onLine && onLine(-1); }
+    stopAt = 0; au.pause();
+    if (queue.length) { const i = queue.shift(), day = auDay; nextT = setTimeout(() => playSeg(day, i), 350); }
+    else onLine && onLine(-1);
   }
 });
-au.addEventListener("ended", () => { queue = []; stopAt = 0; onLine && onLine(-1); });
+au.addEventListener("ended", () => { clearTimeout(nextT); queue = []; stopAt = 0; onLine && onLine(-1); });
 
 /* ---------- small ui ---------- */
 let toastT;
