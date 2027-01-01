@@ -269,13 +269,16 @@ function settings() {
 }
 
 /* ---------- practice: built from the lesson itself, so no extra content is needed ---------- */
+// "day.question": answers from nearby questions that would also be correct English here, so they are never shown as wrong.
+const ALSO_RIGHT = { "5.1": ["don't"], "10.1": ["glass"], "10.2": ["cup"], "32.0": ["every"], "37.2": ["can't"], "39.1": ["could"], "54.0": ["shouldn't"], "54.2": ["shouldn't"], "57.0": ["wasn't"], "65.0": ["won't"], "69.0": ["hope"] };
 function buildPractice(l, day) {
   const items = [], pool = [];
   for (let d = Math.max(1, day - 3); d <= Math.min(TOTAL, day + 3); d++) if (L[d] && L[d].P) L[d].P.forEach(p => pool.push(p[1]));
-  l.P.forEach(p => {
-    const same = l.P.map(x => x[1]).filter(a => a.toLowerCase() !== p[1].toLowerCase());
-    const more = pool.filter(a => a.toLowerCase() !== p[1].toLowerCase());
-    const ds = [...new Set(shuffle(same).concat(shuffle(more)))].slice(0, 2);
+  l.P.forEach((p, n) => {
+    const bad = [p[1].toLowerCase(), ...(ALSO_RIGHT[day + "." + n] || [])], fits = a => !bad.includes(a.toLowerCase());
+    const same = l.P.map(x => x[1]).filter(fits);
+    const more = pool.filter(fits);
+    const ds = shuffle(same).concat(shuffle(more)).filter((a, i, all) => all.findIndex(b => b.toLowerCase() === a.toLowerCase()) === i).slice(0, 2);
     items.push({ t: "gap", q: p[0], ans: p[1], opts: shuffle([p[1], ...ds]) });
   });
   const lines = l.D.map((d, i) => ({ en: d[0], my: d[1], i })).filter(x => { const n = x.en.split(/\s+/).length; return n >= 3 && n <= 9; });
@@ -504,21 +507,68 @@ async function certificate() {
     toast("ပုံကို ဖိထားပြီး သိမ်းပါ၊ ပြီးရင် Facebook မှာ တင်ပါ"); };
 }
 
+/* ---------- paid access ----------
+   After Miro approves a payment, the bot gives that learner a personal link (?b=...). The course key inside it
+   is locked to the learner's own Telegram ID, so a forwarded link stays shut in any other account.
+   access.py on the bot side makes the link; the two must change together. */
+const BOT_ID = "9019930683";
+const TG_KEY = "e7bf03a2fa4602af4580703d88dda5bb59f32ed8b02a56c187fe7d34caed242d";   // Telegram's public key for third-party checks
+const MAX_AGE = 48 * 3600;   // a copied app address stops working after this many seconds
+const utf = t => new TextEncoder().encode(t);
+const b64 = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+async function buyerId() {
+  try {
+    // Telegram puts the same data in the address, which still works where its script cannot load.
+    const raw = (tg && tg.initData) || new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || "";
+    const p = new URLSearchParams(raw), user = JSON.parse(p.get("user") || "null"), sig = p.get("signature");
+    if (!user || !user.id || !sig) return { why: "tg" };
+    if (!(Date.now() / 1000 - Number(p.get("auth_date")) < MAX_AGE)) return { why: "old" };
+    let key = null;
+    try { key = await crypto.subtle.importKey("raw", Uint8Array.from(TG_KEY.match(/../g), h => parseInt(h, 16)), { name: "Ed25519" }, false, ["verify"]); } catch (e) {}   // older phones cannot do this check
+    if (key) {
+      const text = BOT_ID + ":WebAppData\n" + [...p].filter(([k]) => k !== "hash" && k !== "signature").map(([k, v]) => k + "=" + v).sort().join("\n");
+      if (!await crypto.subtle.verify({ name: "Ed25519" }, key, b64(sig), utf(text))) return { why: "tg" };
+    }
+    return { id: String(user.id) };
+  } catch (e) { return { why: "tg" }; }
+}
+async function courseKey(id) {
+  try {
+    const t = b64(new URLSearchParams(location.search).get("b") || ""), salt = t.slice(0, 16), box = t.slice(16, -16), tag = t.slice(-16);
+    if (box.length !== 16 && box.length !== 32) return null;
+    const pw = await crypto.subtle.importKey("raw", utf(BOT_ID + ":" + id), "PBKDF2", false, ["deriveBits"]);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, pw, 512));
+    const mk = await crypto.subtle.importKey("raw", bits.slice(32), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const mac = new Uint8Array(await crypto.subtle.sign("HMAC", mk, t.slice(0, -16)));
+    if (!tag.every((x, i) => x === mac[i])) return null;
+    return await crypto.subtle.importKey("raw", box.map((x, i) => x ^ bits[i]), "AES-GCM", false, ["decrypt"]);
+  } catch (e) { return null; }
+}
+function lock(why) {
+  const [msg, label] = {
+    tg: ["ဒီ app က ဝယ်ယူပြီးသူတွေအတွက်ပါ။ Telegram bot ထဲက App ခလုတ်ကနေ ဖွင့်ပါ", "Telegram bot ဖွင့်မယ်"],
+    other: ["ဒီ link က ဝယ်ထားသူရဲ့ Telegram account နဲ့ပဲ ပွင့်ပါတယ်။ ကိုယ်တိုင် လေ့လာချင်ရင် bot ထဲမှာ ဝယ်ယူနိုင်ပါတယ်", "Telegram bot ဖွင့်မယ်"],
+    old: ["ဒီ link က သက်တမ်းကုန်သွားပါပြီ။ App ကို ပိတ်ပြီး bot ထဲက App ခလုတ်ကနေ ပြန်ဖွင့်ပါ", "Telegram bot ဖွင့်မယ်"],
+    net: ["သင်ခန်းစာတွေ မရောက်သေးပါဘူး။ အင်တာနက်ကို စစ်ပြီး ထပ်ဖွင့်ကြည့်ပါ", "ထပ်ဖွင့်မယ်"]
+  }[why];
+  app.innerHTML = `<div class="lock" data-why="${why}"><img src="img/m10.webp" alt=""><div class="title">English Foundation</div><div class="my mut" style="margin:10px 0 22px">${msg}</div><a class="btn my b" style="text-decoration:none" href="https://t.me/bilatpyanagent">${label}</a></div>`;
+  if (why === "net") $(".btn", app).onclick = e => { e.preventDefault(); location.reload(); };
+}
+
 /* ---------- boot ---------- */
 (async function () {
   if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor("#fff6e3"); tg.setBackgroundColor && tg.setBackgroundColor("#fff6e3"); tg.BackButton.onClick(() => { if (view.name === "lesson" && view.i > 0 && view.steps[view.i] !== "quiz" && view.steps[view.i] !== "practice") { view.i--; render(); } else home(); }); } catch (e) {} }
+  const buyer = await buyerId();
+  if (!buyer.id) return lock(buyer.why);
+  const ck = await courseKey(buyer.id);
+  if (!ck) return lock(new URLSearchParams(location.search).get("b") ? "other" : "tg");
   try {
-    const k = new URLSearchParams(location.search).get("k") || "";
-    const raw = Uint8Array.from(atob(k.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-    const ck = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
-    const buf = new Uint8Array(await (await fetch("data.enc")).arrayBuffer());
+    const r = await fetch("data.enc"); if (!r.ok) throw new Error("data " + r.status);
+    const buf = new Uint8Array(await r.arrayBuffer());
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, ck, buf.slice(12));
     const P = JSON.parse(new TextDecoder().decode(pt));
     D = P.data; SEG = P.seg; AMAP = P.audio; D.lessons.forEach(l => L[l.day] = l);
-  } catch (e) {
-    app.innerHTML = `<div class="lock"><img src="img/m10.webp" alt=""><div class="title">English Foundation</div><div class="my mut" style="margin:10px 0 22px">ဒီ app က ဝယ်ယူပြီးသူတွေအတွက်ပါ။ Telegram bot ထဲက App ခလုတ်ကနေ ဖွင့်ပါ</div><a class="btn" style="text-decoration:none" href="https://t.me/bilatpyanagent">Telegram bot ဖွင့်မယ်</a></div>`;
-    return;
-  }
+  } catch (e) { return lock(e && e.name === "OperationError" ? "old" : "net"); }
   try {
     const keys = [K_MAIN]; for (let w = 1; w <= 13; w++) keys.push(K_SRS(w));
     const got = await getAll(keys);
