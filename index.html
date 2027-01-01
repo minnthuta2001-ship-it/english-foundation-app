@@ -138,7 +138,7 @@ const tg = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) ? Te
 const PREVIEW = false;
 let D, SEG = {}, AMAP = {};
 const L = {};
-const TOTAL = 90;
+const TOTAL = 120, CORE = 90;   // Days 1-90 are the course and its certificate; 91-120 are Foundation 2
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const app = $("#app");
@@ -162,10 +162,12 @@ function getAll(keys) { return new Promise(res => {
   try { c.getItems(keys, (err, v) => err ? local() : res(v || {})); } catch (e) { local(); } }); }
 function put(k, v) { mem[k] = v; const c = cloud(); try { c && c.setItem(k, v, () => {}); } catch (e) {} try { localStorage.setItem(k, v); } catch (e) {} }
 const save = () => put(K_MAIN, JSON.stringify(S));
-const weekOf = day => Math.min(13, Math.ceil(day / 7));
+const weekOf = day => day > CORE ? 13 + Math.ceil((day - CORE) / 6) : Math.min(13, Math.ceil(day / 7));   // Foundation 2 weeks have 6 days
+const WEEKS = 18;
 function saveSrs(week) { const o = {}; for (const k in SRS) if (weekOf(+k.split(".")[0]) === week) o[k] = SRS[k]; put(K_SRS(week), JSON.stringify(o)); }
 const isDone = d => S.done.includes(d);
 const nextDay = () => { for (let d = 1; d <= TOTAL; d++) if (!isDone(d)) return d; return TOTAL + 1; };
+const goalDays = () => nextDay() > CORE ? TOTAL : CORE;
 const canOpen = d => (PREVIEW && S.all) || d <= nextDay();
 function complete(day) {
   const first = !isDone(day);
@@ -206,7 +208,7 @@ au.addEventListener("ended", () => { clearTimeout(nextT); queue = []; stopAt = 0
 let toastT;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = "none", 2000); }
 function applyFs() { document.body.style.zoom = [1, 1.1, 1.2][S.fs || 0]; }
-const statsRow = () => `<div class="stats"><div class="stat"><b>🔥 ${liveStreak()}</b><span class="my">ဆက်တိုက်ရက်</span></div><div class="stat"><b>${S.done.length}<span style="font-size:14px"> / 90</span></b><span class="my">ပြီးပြီ</span></div><div class="stat"><b>${Math.round(S.done.length / TOTAL * 100)}%</b><span class="my">တိုးတက်မှု</span></div></div>`;
+const statsRow = () => `<div class="stats"><div class="stat"><b>🔥 ${liveStreak()}</b><span class="my">ဆက်တိုက်ရက်</span></div><div class="stat"><b>${S.done.length}<span style="font-size:14px"> / ${goalDays()}</span></b><span class="my">ပြီးပြီ</span></div><div class="stat"><b>${Math.round(S.done.length / goalDays() * 100)}%</b><span class="my">တိုးတက်မှု</span></div></div>`;
 
 /* ---------- home ---------- */
 let view = { name: "home" };
@@ -217,9 +219,10 @@ function home() {
   const resume = !fin && S.pos && S.pos[0] === nd && S.pos[1] > 0;
   let h = `<div class="top"><img src="img/wordmark.webp" alt="Bilatpyan"><div class="sp"></div><span class="pill">English Foundation</span><button class="x" id="set">⚙</button></div>`;
   h += fin
-    ? `<div class="hero"><img src="${M(8)}" alt=""><div class="k">Complete</div><h2 class="my b">၉၀ ရက်လုံး ပြီးပါပြီ</h2><div class="g my">ဂုဏ်ယူပါတယ်။ လက်မှတ်ကို ထုတ်ယူနိုင်ပါပြီ</div><button class="btn my b" id="cert">လက်မှတ် ထုတ်မယ်</button></div>`
+    ? `<div class="hero"><img src="${M(8)}" alt=""><div class="k">Complete</div><h2 class="my b">ရက် ၁၂၀ လုံး ပြီးပါပြီ</h2><div class="g my">ဂုဏ်ယူပါတယ်။ လက်မှတ်ကို ထုတ်ယူနိုင်ပါပြီ</div><button class="btn my b" id="cert">လက်မှတ် ထုတ်မယ်</button></div>`
     : `<div class="hero"><img src="${M(n ? 9 : 5)}" alt=""><div class="k my b">${resume ? "ရပ်ခဲ့တဲ့နေရာက ဆက်မယ်" : n ? "ဒီနေ့ သင်ခန်းစာ" : "စတင်မယ်"} · Day ${nd}</div><h2>${esc(t.title)}</h2><div class="g my">${esc(t.goal)}</div><button class="btn my b" id="go">Day ${nd} ${resume ? "ဆက်မယ်" : "စမယ်"}</button></div>`;
-  h += statsRow() + `<div class="bar"><i style="width:${n / TOTAL * 100}%"></i></div>`;
+  h += statsRow() + `<div class="bar"><i style="width:${n / goalDays() * 100}%"></i></div>`;
+  if (!fin && nd > CORE) h += `<button class="rev" id="cert"><img src="${M(8)}" alt=""><div><div style="font-weight:900">Certificate</div><div class="my" style="font-size:13px">ရက် ၉၀ ပြီးပါပြီ။ လက်မှတ်ကို ဒီမှာ ထုတ်ယူပါ</div></div></button>`;
   h += due
     ? `<button class="rev" id="rv"><img src="${M(4)}" alt=""><div><div style="font-weight:900">Word review · ${due}</div><div class="my" style="font-size:13px">မေ့ခါနီး စကားလုံး ${due} လုံး ပြန်လှန်မယ်။ ၅ မိနစ်ပဲ ကြာတယ်</div></div></button>`
     : `<div class="rev off"><img src="${M(7)}" alt=""><div><div style="font-weight:900">Word review</div><div class="my mut" style="font-size:13px">${learned ? "ဒီနေ့ ပြန်လှန်စရာ မရှိတော့ပါ။ သင်ပြီးသား " + learned + " လုံး" : "သင်ခန်းစာ ပြီးတိုင်း စကားလုံးတွေကို ဒီမှာ ပြန်လှန်ရမယ်"}</div></div></div>`;
@@ -236,6 +239,13 @@ function home() {
   h += `<div class="month">Final week</div><div class="card week"><div class="wt">Review and tests</div><div class="mut my" style="font-size:13px">ပြန်လှန်ခြင်းနဲ့ စာမေးပွဲ</div><div class="days">`;
   for (let d = 85; d <= 90; d++) h += dayNode(d, nd);
   h += `</div></div>`;
+  h += `<div class="month">Foundation 2 · Bonus</div>`;
+  for (let w = 14; w <= WEEKS; w++) {
+    const wk = D.weeks[w], d0 = CORE + (w - 14) * 6;
+    h += `<div class="card week"><div class="wt">Week ${w} · ${esc(wk.en)}</div><div class="mut my" style="font-size:13px">${esc(wk.my)}</div><div class="days">`;
+    for (let d = d0 + 1; d <= d0 + 6; d++) h += dayNode(d, nd);
+    h += `</div></div>`;
+  }
   app.innerHTML = h; window.scrollTo(0, 0);
   const go = $("#go"); if (go) go.onclick = () => openDay(nd, resume ? S.pos[1] : 0);
   const c = $("#cert"); if (c) c.onclick = certificate;
@@ -270,7 +280,10 @@ function settings() {
 
 /* ---------- practice: built from the lesson itself, so no extra content is needed ---------- */
 // "day.question": answers from nearby questions that would also be correct English here, so they are never shown as wrong.
-const ALSO_RIGHT = { "5.1": ["don't"], "10.1": ["glass"], "10.2": ["cup"], "32.0": ["every"], "37.2": ["can't"], "39.1": ["could"], "54.0": ["shouldn't"], "54.2": ["shouldn't"], "57.0": ["wasn't"], "65.0": ["won't"], "69.0": ["hope"] };
+const ALSO_RIGHT = { "5.1": ["don't"], "10.1": ["glass"], "10.2": ["cup"], "32.0": ["every"], "37.2": ["can't"], "39.1": ["could"], "54.0": ["shouldn't"], "54.2": ["shouldn't"], "57.0": ["wasn't"], "65.0": ["won't"], "69.0": ["hope"],
+  "95.3": ["washed"], "98.1": ["usually"], "98.3": ["sometimes"], "100.0": ["the"], "100.1": ["the"], "100.3": ["the"], "101.0": ["some", "much"], "101.1": ["much"],
+  "103.2": ["bigger"], "103.3": ["better"], "104.2": ["worst"], "104.3": ["best"], "105.0": ["wears"], "105.3": ["has"], "109.0": ["never", "already"], "110.0": ["already"],
+  "110.1": ["just"], "110.2": ["already"], "113.0": ["off"], "119.1": ["for"] };
 function buildPractice(l, day) {
   const items = [], pool = [];
   for (let d = Math.max(1, day - 3); d <= Math.min(TOTAL, day + 3); d++) if (L[d] && L[d].P) L[d].P.forEach(p => pool.push(p[1]));
@@ -435,8 +448,8 @@ function finish() {
   app.innerHTML = `<div class="fin"><img src="${M(8)}" alt=""><div class="title my b">Day ${v.day} ${first ? "ပြီးပါပြီ" : "ပြန်လေ့လာပြီးပါပြီ"}</div>${statsRow()}
   ${first && nw ? `<div class="goal my" style="text-align:left">📚 စကားလုံး ${nw} လုံးကို Word review ထဲ ထည့်ပြီးပါပြီ။ မနက်ဖြန် ပြန်မေးမယ်</div>` : ""}
   ${v.l.U ? `<div class="goal my" style="text-align:left">🌍 ဒီနေ့ သုံးကြည့်ဖို့: ${esc(v.l.U)}</div>` : ""}
-  <div class="my mut" style="margin:14px 0">${more ? "မနက်ဖြန် ဆက်လေ့လာရင် streak မပြတ်ပါဘူး" : "၉၀ ရက်လုံး ပြီးသွားပါပြီ။ ဂုဏ်ယူပါတယ်"}</div></div>
-  <div class="foot"><div class="in">${more ? `<button class="btn ghost my b" id="n2">Day ${nd} ဆက်မယ်</button>` : `<button class="btn ink my b" id="ce">လက်မှတ် ထုတ်မယ်</button>`}<button class="btn my b" id="hm">ပင်မစာမျက်နှာ</button></div></div>`;
+  <div class="my mut" style="margin:14px 0">${v.day === CORE ? "ရက် ၉၀ လုံး ပြီးသွားပါပြီ။ ဂုဏ်ယူပါတယ်။ မနက်ဖြန် Foundation 2 ကို ဆက်လေ့လာနိုင်ပါပြီ" : more ? "မနက်ဖြန် ဆက်လေ့လာရင် streak မပြတ်ပါဘူး" : "ရက် ၁၂၀ လုံး ပြီးသွားပါပြီ။ ဂုဏ်ယူပါတယ်"}</div></div>
+  <div class="foot"><div class="in">${more && v.day !== CORE ? `<button class="btn ghost my b" id="n2">Day ${nd} ဆက်မယ်</button>` : `<button class="btn ink my b" id="ce">လက်မှတ် ထုတ်မယ်</button>`}<button class="btn my b" id="hm">ပင်မစာမျက်နှာ</button></div></div>`;
   window.scrollTo(0, 0);
   $("#hm").onclick = home; const n2 = $("#n2"); if (n2) n2.onclick = () => openDay(nd, 0); const ce = $("#ce"); if (ce) ce.onclick = certificate;
 }
@@ -563,17 +576,17 @@ function lock(why) {
   const ck = await courseKey(buyer.id);
   if (!ck) return lock(new URLSearchParams(location.search).get("b") ? "other" : "tg");
   try {
-    const r = await fetch("data.enc"); if (!r.ok) throw new Error("data " + r.status);
+    const r = await fetch("data.enc?v=2"); if (!r.ok) throw new Error("data " + r.status);
     const buf = new Uint8Array(await r.arrayBuffer());
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, ck, buf.slice(12));
     const P = JSON.parse(new TextDecoder().decode(pt));
     D = P.data; SEG = P.seg; AMAP = P.audio; D.lessons.forEach(l => L[l.day] = l);
   } catch (e) { return lock(e && e.name === "OperationError" ? "old" : "net"); }
   try {
-    const keys = [K_MAIN]; for (let w = 1; w <= 13; w++) keys.push(K_SRS(w));
+    const keys = [K_MAIN]; for (let w = 1; w <= WEEKS; w++) keys.push(K_SRS(w));
     const got = await getAll(keys);
     if (got[K_MAIN]) S = Object.assign(S, JSON.parse(got[K_MAIN]));
-    for (let w = 1; w <= 13; w++) if (got[K_SRS(w)]) Object.assign(SRS, JSON.parse(got[K_SRS(w)]));
+    for (let w = 1; w <= WEEKS; w++) if (got[K_SRS(w)]) Object.assign(SRS, JSON.parse(got[K_SRS(w)]));
   } catch (e) {}
   if (!Array.isArray(S.done)) S.done = [];
   applyFs(); home();
