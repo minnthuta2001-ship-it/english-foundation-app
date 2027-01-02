@@ -581,6 +581,8 @@ function lock(why) {
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, ck, buf.slice(12));
     const P = JSON.parse(new TextDecoder().decode(pt));
     D = P.data; SEG = P.seg; AMAP = P.audio; D.lessons.forEach(l => L[l.day] = l);
+    // "a cup of water" is right too, so cup cannot be a wrong answer there.
+    D.lessons.forEach(l => (l.Q || []).forEach(q => { if (q[0] === "a ___ of water") q[1] = q[1].map((o, i) => o === "cup" && i !== q[2] ? "chair" : o); }));
   } catch (e) { return lock(e && e.name === "OperationError" ? "old" : "net"); }
   try {
     const keys = [K_MAIN]; for (let w = 1; w <= WEEKS; w++) keys.push(K_SRS(w));
